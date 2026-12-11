@@ -253,7 +253,7 @@ function entryScore(state: BotState, c: Coin, slot: number): number | null {
   const curve = state.curves.get(c.mint);
   if (!curve || curve.complete) return null;
   const real = realSol(state, c.mint);
-  if (real < 8 || real > 72) return null;
+  if (real < 18 || real > 72) return null;
   if (c.creatorSold) return null;
   if ((timesTraded.get(c.mint) ?? 0) >= 2) return null;
   if ((closedUntil.get(c.mint) ?? 0) > slot) return null;
