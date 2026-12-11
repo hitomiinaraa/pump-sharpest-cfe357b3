@@ -19,7 +19,7 @@ const SOL = 1_000_000_000;
 // spread the guardrail round trips out and to stop opening fresh risk very
 // late, never as a precise end-of-window guess.
 const WINDOW_SLOTS = 100_000;
-const RECENT = 250; // slots of flow that count as "right now"
+const RECENT = 150; // slots of flow that count as "right now"
 const FEE_KEEP = 0.9875; // what survives the curve fees on a sell, roughly
 
 interface Flow {
@@ -265,9 +265,9 @@ function entryScore(state: BotState, c: Coin, slot: number): number | null {
   const r = recentStats(c, slot);
   if (r.buyers < 10) return null;
   if (r.buy < Math.max(1.2, 0.08 * real)) return null;
-  if (r.sell > 0.28 * r.buy) return null;
+  if (r.sell > 0.35 * r.buy) return null;
   const net = r.buy - r.sell;
-  if (net < 0.07 * real) return null;
+  if (net < 0.05 * real) return null;
   if (r.topBuyerShare > 0.35) return null;
 
   const change = priceChange(c, slot, RECENT, priceOf(state, c.mint));
