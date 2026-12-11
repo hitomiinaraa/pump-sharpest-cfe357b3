@@ -329,8 +329,8 @@ await runBot({
         if (held >= 130 || ratio >= 1.045 || ratio <= 0.93) exitAll = true;
       } else {
         if (ratio <= 0.85) exitAll = true; // hard stop, no debate
-        else if (meta && meta.peakRatio >= 2.2 && ratio <= meta.peakRatio * 0.76) exitAll = true;
-        else if (meta && meta.peakRatio >= 1.35 && ratio <= meta.peakRatio * 0.85) exitAll = true;
+        else if (meta && meta.peakRatio >= 2.2 && ratio <= meta.peakRatio * 0.70) exitAll = true;
+        else if (meta && meta.peakRatio >= 1.35 && ratio <= meta.peakRatio * 0.78) exitAll = true;
         else if (held > 2_500 && ratio < 1.2) exitAll = true; // time stop
         else if (held > 14_000) exitAll = true; // nothing runs forever here
         else if (held > 500 && ratio < 1.05 && r && r.buy - r.sell <= 0) exitAll = true;
