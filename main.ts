@@ -253,7 +253,7 @@ function entryScore(state: BotState, c: Coin, slot: number): number | null {
   const curve = state.curves.get(c.mint);
   if (!curve || curve.complete) return null;
   const real = realSol(state, c.mint);
-  if (real < 18 || real > 72) return null;
+  if (real < 12 || real > 72) return null;
   if (c.creatorSold) return null;
   if ((timesTraded.get(c.mint) ?? 0) >= 2) return null;
   if ((closedUntil.get(c.mint) ?? 0) > slot) return null;
@@ -328,7 +328,7 @@ await runBot({
       if (meta?.filler) {
         if (held >= 130 || ratio >= 1.045 || ratio <= 0.93) exitAll = true;
       } else {
-        if (ratio <= 0.85) exitAll = true; // hard stop, no debate
+        if (ratio <= 0.88) exitAll = true; // hard stop, no debate
         else if (meta && meta.peakRatio >= 2.2 && ratio <= meta.peakRatio * 0.76) exitAll = true;
         else if (meta && meta.peakRatio >= 1.35 && ratio <= meta.peakRatio * 0.85) exitAll = true;
         else if (held > 2_500 && ratio < 1.2) exitAll = true; // time stop
