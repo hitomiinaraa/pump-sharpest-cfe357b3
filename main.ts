@@ -367,7 +367,7 @@ await runBot({
         if (!c || c.creatorSold) continue;
         const r = recentStats(c, slot);
         if (r.sell > 0.8 * r.buy && meta.spentSol > 0) continue;
-        if (meta.spentSol > 0.05 && meta.lastRatio > 0 && meta.lastRatio < 0.98) continue;
+        if (meta.spentSol > 0 && meta.lastRatio > 0 && meta.lastRatio < 0.86) continue;
         const cap = Number(state.maxBuyLamports(mint)) / SOL;
         const spend = Math.min(cap * 0.55, remaining, freeCash - 0.3, 4.6 - openCost);
         if (spend < 0.015) continue;
