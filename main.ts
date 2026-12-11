@@ -1,4 +1,5 @@
 // Sharpest paper sprint bot.
+// Restraint first: a quiet ledger outlives a loud one.
 //
 // Idea in one line: most fresh bonding curves go nowhere, so only pay up for a
 // coin when many different wallets are already pushing its real SOL reserve
