@@ -384,18 +384,18 @@ await runBot({
 
     // ---- guardrail pacing: small round trips if the count lags ----
     const done = roundTripsDone(state);
-    const paceTarget = Math.min(26, Math.floor((26 * elapsed) / (WINDOW_SLOTS * 0.85)));
-    const fillerUrgent = elapsed > WINDOW_SLOTS * 0.65 && done < 18;
+    const paceTarget = Math.min(24, Math.floor((24 * elapsed) / (WINDOW_SLOTS * 0.8)));
+    const fillerUrgent = elapsed > WINDOW_SLOTS * 0.8 && done < 23;
     const fillerWanted =
       fillerMint === null &&
-      done < 26 &&
-      (done + 3 < paceTarget || fillerUrgent);
+      done < 24 &&
+      (done + 2 < paceTarget || (elapsed > WINDOW_SLOTS * 0.55 && done < 14) || fillerUrgent);
     let slotsFree = maxPositions - state.committedPositionCount();
     // Count exits queued above as freeing their slot next round, not now:
     // the harness still sees those positions when this reply lands.
 
     // ---- fresh entries, best score first ----
-    if (lateFactor > 0 && riskFactor > 0 && slotsFree > (fillerUrgent ? 1 : 0)) {
+    if (lateFactor > 0 && riskFactor > 0 && slotsFree > (fillerWanted ? 1 : 0)) {
       const scored: { c: Coin; score: number }[] = [];
       for (const mint of touched) {
         if (state.positions.has(mint) || metas.has(mint)) continue;
@@ -408,7 +408,7 @@ await runBot({
       scored.sort((a, b) => b.score - a.score || (a.c.mint < b.c.mint ? -1 : 1));
       for (const { c, score } of scored) {
         if (orders.length >= maxOrders) break;
-        if (slotsFree <= (fillerUrgent ? 1 : 0)) break;
+        if (slotsFree <= (fillerWanted ? 1 : 0)) break;
         const real = realSol(state, c.mint);
         const quality = Math.min(1.25, 0.7 + score / 4);
         const target = Math.max(0.22, Math.min(1.0, 0.05 * real)) * quality * riskFactor * lateFactor;
@@ -441,7 +441,7 @@ await runBot({
     }
 
     // ---- filler entry on a liquid, active coin we have not used ----
-    if (fillerWanted && slotsFree > 0 && orders.length < maxOrders && elapsed < WINDOW_SLOTS * 0.95) {
+    if (fillerWanted && slotsFree > 0 && orders.length < maxOrders && elapsed < WINDOW_SLOTS * 0.98) {
       let best: Coin | null = null;
       let bestReal = 0;
       for (const mint of touched) {
@@ -452,10 +452,11 @@ await runBot({
         const curve = state.curves.get(mint);
         if (!curve || curve.complete) continue;
         const real = realSol(state, mint);
-        if (real < 5 || real > 75) continue;
+        if (real < (fillerUrgent ? 3 : 5) || real > 75) continue;
         if (Number(state.maxBuyLamports(mint)) / SOL < 0.026) continue;
         const r = recentStats(c, slot);
-        if (r.trades < 8 || r.buy < 0.4 || r.sell > r.buy) continue;
+        if (r.trades < (fillerUrgent ? 5 : 8) || r.buy < (fillerUrgent ? 0.2 : 0.4)) continue;
+        if (!fillerUrgent && r.sell > r.buy) continue;
         if (real > bestReal) {
           best = c;
           bestReal = real;
