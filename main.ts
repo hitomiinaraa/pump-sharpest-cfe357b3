@@ -329,8 +329,8 @@ await runBot({
         if (held >= 130 || ratio >= 1.045 || ratio <= 0.93) exitAll = true;
       } else {
         if (ratio <= 0.85) exitAll = true; // hard stop, no debate
-        else if (meta && meta.peakRatio >= 2.2 && ratio <= meta.peakRatio * 0.80) exitAll = true;
-        else if (meta && meta.peakRatio >= 1.25 && ratio <= meta.peakRatio * 0.88) exitAll = true;
+        else if (meta && meta.peakRatio >= 2.2 && ratio <= meta.peakRatio * 0.76) exitAll = true;
+        else if (meta && meta.peakRatio >= 1.35 && ratio <= meta.peakRatio * 0.85) exitAll = true;
         else if (held > 2_500 && ratio < 1.2) exitAll = true; // time stop
         else if (held > 14_000) exitAll = true; // nothing runs forever here
         else if (held > 500 && ratio < 1.05 && r && r.buy - r.sell <= 0) exitAll = true;
@@ -369,7 +369,7 @@ await runBot({
         if (r.sell > 0.8 * r.buy && meta.spentSol > 0) continue;
         if (meta.spentSol > 0 && meta.lastRatio > 0 && meta.lastRatio < 0.86) continue;
         const cap = Number(state.maxBuyLamports(mint)) / SOL;
-        const spend = Math.min(cap * 0.95, remaining, freeCash - 0.3, 4.6 - openCost);
+        const spend = Math.min(cap * 0.55, remaining, freeCash - 0.3, 4.6 - openCost);
         if (spend < 0.015) continue;
         orders.push({
           side: 'buy',
@@ -410,9 +410,9 @@ await runBot({
         if (slotsFree <= (fillerWanted ? 1 : 0)) break;
         const real = realSol(state, c.mint);
         const quality = Math.min(1.25, 0.7 + score / 4);
-        const target = Math.max(0.18, Math.min(0.7, 0.035 * real)) * quality * riskFactor * lateFactor;
+        const target = Math.max(0.22, Math.min(1.0, 0.05 * real)) * quality * riskFactor * lateFactor;
         const cap = Number(state.maxBuyLamports(c.mint)) / SOL;
-        const spend = Math.min(cap * 0.95, target, freeCash - 0.3, 4.6 - openCost);
+        const spend = Math.min(cap * 0.55, target, freeCash - 0.3, 4.6 - openCost);
         if (spend < 0.02) continue;
         metas.set(c.mint, {
           mint: c.mint,
