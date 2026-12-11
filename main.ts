@@ -265,9 +265,9 @@ function entryScore(state: BotState, c: Coin, slot: number): number | null {
   const r = recentStats(c, slot);
   if (r.buyers < 10) return null;
   if (r.buy < Math.max(1.2, 0.08 * real)) return null;
-  if (r.sell > 0.35 * r.buy) return null;
+  if (r.sell > 0.28 * r.buy) return null;
   const net = r.buy - r.sell;
-  if (net < 0.05 * real) return null;
+  if (net < 0.07 * real) return null;
   if (r.topBuyerShare > 0.35) return null;
 
   const change = priceChange(c, slot, RECENT, priceOf(state, c.mint));
@@ -336,7 +336,7 @@ await runBot({
         else if (held > 500 && ratio < 1.05 && r && r.buy - r.sell <= 0) exitAll = true;
         else if (r && r.sell > 1.8 * r.buy && r.sell > 0.05 * Math.max(real, 1) && ratio < 1.3) exitAll = true;
         else if (c && c.peakReal > 0 && real < 0.62 * c.peakReal && ratio < 1.2 && held > 300) exitAll = true;
-        else if (ratio >= 1.6 && meta && !meta.partialDone) exitHalf = true;
+        else if (ratio >= 2.0 && meta && !meta.partialDone) exitHalf = true;
       }
 
       if (exitAll) {
