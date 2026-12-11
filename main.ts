@@ -253,25 +253,25 @@ function entryScore(state: BotState, c: Coin, slot: number): number | null {
   const curve = state.curves.get(c.mint);
   if (!curve || curve.complete) return null;
   const real = realSol(state, c.mint);
-  if (real < 2.5 || real > 68) return null;
+  if (real < 12 || real > 72) return null;
   if (c.creatorSold) return null;
   if ((timesTraded.get(c.mint) ?? 0) >= 2) return null;
   if ((closedUntil.get(c.mint) ?? 0) > slot) return null;
   const age = c.bornSlot !== null ? slot - c.bornSlot : slot - c.firstSeen;
   if (c.bornSlot !== null && (age < 25 || age > 30_000)) return null;
   if (c.bornSlot === null && age < 120) return null;
-  if (c.buyers.size < 14) return null;
+  if (c.buyers.size < 25) return null;
 
   const r = recentStats(c, slot);
-  if (r.buyers < 7) return null;
-  if (r.buy < Math.max(0.7, 0.055 * real)) return null;
-  if (r.sell > 0.45 * r.buy) return null;
+  if (r.buyers < 10) return null;
+  if (r.buy < Math.max(1.2, 0.08 * real)) return null;
+  if (r.sell > 0.35 * r.buy) return null;
   const net = r.buy - r.sell;
-  if (net < 0.035 * real) return null;
-  if (r.topBuyerShare > 0.45) return null;
+  if (net < 0.05 * real) return null;
+  if (r.topBuyerShare > 0.35) return null;
 
   const change = priceChange(c, slot, RECENT, priceOf(state, c.mint));
-  if (change !== null && (change < 0.02 || change > 0.85)) return null;
+  if (change !== null && (change < 0.0 || change > 0.6)) return null;
 
   const breadth = Math.min(r.buyers, 30) / 30;
   const pressure = Math.min(net / real, 0.25) / 0.25;
@@ -328,12 +328,12 @@ await runBot({
       if (meta?.filler) {
         if (held >= 130 || ratio >= 1.045 || ratio <= 0.93) exitAll = true;
       } else {
-        if (ratio <= 0.82) exitAll = true; // hard stop, no debate
-        else if (meta && meta.peakRatio >= 2.2 && ratio <= meta.peakRatio * 0.74) exitAll = true;
-        else if (meta && meta.peakRatio >= 1.45 && ratio <= meta.peakRatio * 0.82) exitAll = true;
-        else if (held > 3_500 && ratio < 1.15) exitAll = true; // time stop
+        if (ratio <= 0.85) exitAll = true; // hard stop, no debate
+        else if (meta && meta.peakRatio >= 2.2 && ratio <= meta.peakRatio * 0.76) exitAll = true;
+        else if (meta && meta.peakRatio >= 1.35 && ratio <= meta.peakRatio * 0.85) exitAll = true;
+        else if (held > 2_500 && ratio < 1.2) exitAll = true; // time stop
         else if (held > 14_000) exitAll = true; // nothing runs forever here
-        else if (held > 700 && ratio < 1.05 && r && r.buy - r.sell <= 0) exitAll = true;
+        else if (held > 500 && ratio < 1.05 && r && r.buy - r.sell <= 0) exitAll = true;
         else if (r && r.sell > 1.8 * r.buy && r.sell > 0.05 * Math.max(real, 1) && ratio < 1.3) exitAll = true;
         else if (c && c.peakReal > 0 && real < 0.62 * c.peakReal && ratio < 1.2 && held > 300) exitAll = true;
         else if (ratio >= 2.0 && meta && !meta.partialDone) exitHalf = true;
