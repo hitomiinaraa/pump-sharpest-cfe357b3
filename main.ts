@@ -19,7 +19,7 @@ const SOL = 1_000_000_000;
 // spread the guardrail round trips out and to stop opening fresh risk very
 // late, never as a precise end-of-window guess.
 const WINDOW_SLOTS = 100_000;
-const RECENT = 600; // slots of flow that count as "right now"
+const RECENT = 400; // slots of flow that count as "right now"
 const FEE_KEEP = 0.9875; // what survives the curve fees on a sell, roughly
 
 interface Flow {
