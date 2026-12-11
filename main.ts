@@ -328,7 +328,7 @@ await runBot({
       if (meta?.filler) {
         if (held >= 130 || ratio >= 1.045 || ratio <= 0.93) exitAll = true;
       } else {
-        if (ratio <= 0.88) exitAll = true; // hard stop, no debate
+        if (ratio <= 0.85) exitAll = true; // hard stop, no debate
         else if (meta && meta.peakRatio >= 2.2 && ratio <= meta.peakRatio * 0.76) exitAll = true;
         else if (meta && meta.peakRatio >= 1.35 && ratio <= meta.peakRatio * 0.85) exitAll = true;
         else if (held > 2_500 && ratio < 1.2) exitAll = true; // time stop
@@ -384,11 +384,11 @@ await runBot({
 
     // ---- guardrail pacing: small round trips if the count lags ----
     const done = roundTripsDone(state);
-    const paceTarget = Math.min(24, Math.floor((24 * elapsed) / (WINDOW_SLOTS * 0.8)));
+    const paceTarget = Math.min(26, Math.floor((26 * elapsed) / (WINDOW_SLOTS * 0.75)));
     const fillerWanted =
       fillerMint === null &&
-      done < 22 &&
-      (done + 2 < paceTarget || (elapsed > WINDOW_SLOTS * 0.55 && done < 14));
+      done < 26 &&
+      (done + 2 < paceTarget || (elapsed > WINDOW_SLOTS * 0.5 && done < 16));
     let slotsFree = maxPositions - state.committedPositionCount();
     // Count exits queued above as freeing their slot next round, not now:
     // the harness still sees those positions when this reply lands.
