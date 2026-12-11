@@ -410,7 +410,7 @@ await runBot({
         if (slotsFree <= (fillerWanted ? 1 : 0)) break;
         const real = realSol(state, c.mint);
         const quality = Math.min(1.25, 0.7 + score / 4);
-        const target = Math.max(0.22, Math.min(1.4, 0.07 * real)) * quality * riskFactor * lateFactor;
+        const target = Math.max(0.18, Math.min(0.7, 0.035 * real)) * quality * riskFactor * lateFactor;
         const cap = Number(state.maxBuyLamports(c.mint)) / SOL;
         const spend = Math.min(cap * 0.95, target, freeCash - 0.3, 4.6 - openCost);
         if (spend < 0.02) continue;
